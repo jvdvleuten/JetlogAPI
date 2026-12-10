@@ -516,8 +516,8 @@ ENTRY_ROW_KEYS = {
     "actual_from", "actual_to", "off_blocks", "airborne", "touchdown", "on_blocks",
     "update_flight_data", "derived",
     "ifr", "is_completed", "is_bulk", "manual_times", "aircraft_icao_code",
-    "takeoffs_and_landings", "approaches", "go_arounds", "passengers_on_board", "fuel_planned",
-    "fuel_used", "cargo_on_board", "start_time", "end_time", "fstd_id", "session_type",
+    "takeoffs_and_landings", "approaches", "via_stops", "go_arounds", "passengers_on_board",
+    "fuel_planned", "fuel_used", "cargo_on_board", "start_time", "end_time", "fstd_id", "session_type",
     "fstd_takeoffs", "fstd_landings", "is_imported_from_other_logbook", "is_deleted", "remarks",
     "people", "updated_at", "calculated_times", "is_own",
 }
