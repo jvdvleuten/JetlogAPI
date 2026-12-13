@@ -431,6 +431,45 @@ curl -X POST https://jetlog.app/api/partner/v1/import \
 
 [▶ Open this example in Jetlog](https://jetlog.app/import?data=%7B%22entries%22%3A%5B%7B%22type%22%3A%22flight%22%2C%22date%22%3A%222026-08-20%22%2C%22flight_number%22%3A%22KL1055%22%2C%22from%22%3A%22EHAM%22%2C%22to%22%3A%22EGLL%22%2C%22actual_to%22%3A%22EGKK%22%2C%22update_flight_data%22%3Afalse%7D%5D%2C%22people%22%3A%5B%5D%7D)
 
+### A simulator session
+
+An entry with `"type": "fstd"` is a simulator session. It needs `date`,
+`start_time` and `end_time`, and takes only simulator roles (here `FSTD_TRN`,
+the pilot as trainee). The response is the same as for a flight.
+
+```json
+{
+  "entries": [
+    {
+      "type": "fstd",
+      "date": "2026-08-22",
+      "start_time": "09:00",
+      "end_time": "13:00",
+      "session_type": "LPC",
+      "fstd_id": "NL-250",
+      "fstd_takeoffs": 4,
+      "fstd_landings": 4,
+      "approaches": [{"type": "ils_cat1", "count": 3}],
+      "go_arounds": 1,
+      "is_completed": true,
+      "people": [{"ref_id": "SELF", "role": "FSTD_TRN"}]
+    }
+  ],
+  "people": []
+}
+```
+
+```sh
+curl -X POST https://jetlog.app/api/partner/v1/import \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"entries":[{"type":"fstd","date":"2026-08-22","start_time":"09:00","end_time":"13:00","session_type":"LPC","fstd_id":"NL-250","fstd_takeoffs":4,"fstd_landings":4,"approaches":[{"type":"ils_cat1","count":3}],"go_arounds":1,"is_completed":true,"people":[{"ref_id":"SELF","role":"FSTD_TRN"}]}],"people":[]}'
+```
+
+```json
+{"data": "OK", "skipped": []}
+```
+
 ---
 
 ## Reading the API response
@@ -445,7 +484,7 @@ curl -X POST https://jetlog.app/api/partner/v1/import \
 {"data": "OK", "skipped": [
   {"date": "2026-08-14", "flight_number": "KL1023", "from": "EHAM", "to": "EGLL", "reason": "duplicate"},
   {"date": "2026-08-15", "flight_number": "KL2000", "reason": "missing_route"},
-  {"date": "2026-08-16", "flight_number": "SIM1", "type": "fstd", "reason": "unsupported_type"},
+  {"date": "2026-08-16", "flight_number": "SIM1", "type": "helicopter", "reason": "unsupported_type"},
   {"date": "2026-08-17", "flight_number": "KL1701", "from": "EHAM", "to": "LTFM", "reason": "duplicate_in_payload"},
   {"date": "2026-08-20", "flight_number": "KL2001", "from": "EHAM", "to": "EDDF", "reason": "deleted"},
   {"date": "2026-08-21", "flight_number": "KL2002", "from": "EHAM", "to": "LFPG", "reason": "unknown"},
@@ -458,8 +497,11 @@ curl -X POST https://jetlog.app/api/partner/v1/import \
   import, another partner). Those are never modified. A row with
   `"is_deleted": true` is answered as `unknown` instead.
 - `missing_route` — `from`/`to` were absent, which the API requires.
-- `unsupported_type` — `type` was not `"flight"`. Carries `type` as well, and
-  nothing is stored for that row.
+- `unsupported_type` — `type` was neither `"flight"` nor `"fstd"`. Carries
+  `type` as well, and nothing is stored for that row.
+- `missing_session_times` — a simulator session lacked `date`, `start_time` or
+  `end_time`. Skips of simulator sessions carry `date`, `type` (`"fstd"`),
+  `start_time` and the `reason`, in place of the flight fields.
 - `duplicate_in_payload` — this same `(date, flight_number, from, to)` identity
   appeared more than once in this request; the **last** occurrence was
   imported and the earlier one(s) are reported this way.
