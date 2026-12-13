@@ -58,7 +58,7 @@ Top-level keys:
 **Flight Entry (`entries`):**
 | Field                  | Type   | Required | Description                               |
 | :--------------------- | :----- | :------- | :----------------------------------------- |
-| `type`                 | String | No       | Defaults to `"flight"` — a missing key or an explicit `null` both count as the default. Only `"flight"` is supported; any other value is not imported (see each flow's Behavior section for how that's reported). |
+| `type`                 | String | No       | Defaults to `"flight"` — a missing key or an explicit `null` both count as the default. `"flight"`, or `"fstd"` for a simulator session on the token route (see "Simulator sessions" below); any other value is not imported (see each flow's Behavior section for how that's reported). |
 | `date`                 | String | Yes      | `YYYY-MM-DD`.                             |
 | `flight_number`        | String | No       | Flight number.                            |
 | `scheduled_off_blocks` | String | No       | Planned off-blocks, `HH:MM` zulu. `null` is treated as omitted; scheduled times are managed by Jetlog's flight tracking, so they can't be cleared by an import. |
@@ -83,6 +83,21 @@ Top-level keys:
 | `remarks`              | String | No       | Free text, max 1000 characters. Longer text is never cut: the token route skips the row as `"invalid_field"` with `"remarks"` in `fields`, and the deeplink preview warns that the text will be shortened. **Never overwrites remarks the entry already has**, and `null` is always treated as omitted (never a wipe) — see the per-flow rules below. |
 | `is_deleted`           | Bool   | No       | Soft-delete an entry this caller created. `false` restores one. `null` is treated as omitted — deletion state only ever changes on an explicit `true`/`false`. |
 | `update_flight_data`   | Bool   | No       | Auto-update the entry from Jetlog's flight data sources (live airline/airport feeds — unrelated to this API). An explicit value always applies; `null` is treated as omitted, falling through to inference. On **create**, inference is `false` if any actual time (`off_blocks`/`airborne`/`touchdown`/`on_blocks`) is supplied with a real value — so your reported times are what's shown — else `true`; a `null` on one of those fields is a clear, not a supplied time, and never triggers this. On a **re-import/merge** of an existing entry, the inferred switch to `false` happens only when the import actually brings a new or changed real time; a `null` (a clear) never counts as a change, so a row that only clears a time leaves the stored setting untouched, and an identical re-import never flips it either. |
+
+**Simulator sessions (`"type": "fstd"`, token route):**
+| Field          | Type    | Required | Description |
+| :------------- | :------ | :------- | :---------- |
+| `date`         | String  | Yes      | `YYYY-MM-DD`. |
+| `start_time`   | String  | Yes      | Start of the session, `HH:MM` zulu. |
+| `end_time`     | String  | Yes      | End of the session, `HH:MM` zulu. |
+| `session_type` | String  | No       | Free text, e.g. `"LPC"`. |
+| `fstd_id`      | String  | No       | The simulator's device code, e.g. `"NL-250"`. When the pilot has no simulator with that code, Jetlog adds one, named after the known device or else the code. A simulator the pilot removed stays removed, and the session is saved without it. |
+| `fstd_takeoffs`, `fstd_landings` | Integer | No | Takeoffs and landings flown in the simulator. |
+| `approaches`, `go_arounds`, `remarks`, `is_completed`, `is_deleted`, `people` | | No | As for flights. |
+
+A session is identified by `date` plus `start_time`. Sending the same session again updates it. Flight fields on a session (`flight_number`, `from`, `to`, times of a flight, `registration`, fuel and so on) are ignored.
+
+Crew roles on a session are simulator codes only: `FSTD_TRN` trainee, `FSTD_INS` instructor, `FSTD_EXA` examiner, `FSTD_OBS` observer, `FSTD_SI` senior instructor, `FSTD_ACC` acceptance pilot, `FSTD_TECH` technical pilot, `FSTD_STANDIN` stand-in, `FSTD_INSP` flight inspector. A flight role skips the session as `"invalid_field"` with `"people.role"` in `fields` and a `message` that lists the allowed codes. The pilot is on a session only when `people` lists them (`"SELF"` or a person that matches the pilot) with a role.
 
 **Flight `people` object:**
 | Field    | Type   | Required | Description                                                          |
@@ -332,7 +347,10 @@ Entries created through the older key authentication stay the partner's own afte
 
 - `"duplicate"`: entry matches an existing entry from a different source (fields: `date`, `flight_number`, `from`, `to`, `reason`). A row with `"is_deleted": true` is never answered this way, see `"unknown"`.
 - `"missing_route"`: entry lacks `from` and `to` (fields: `date`, `flight_number`, `reason`).
-- `"unsupported_type"`: entry `type` is not `"flight"` (fields: `date`, `flight_number`, `type`, `reason`). Nothing is stored for it.
+- `"unsupported_type"`: entry `type` is neither `"flight"` nor `"fstd"` (fields: `date`, `flight_number`, `type`, `reason`). Nothing is stored for it.
+- `"missing_session_times"`: a simulator session lacks `date`, `start_time` or `end_time` (fields: `date`, `type`, `start_time`, `end_time`, `reason`).
+
+Skips of a simulator session carry `date`, `type` (`"fstd"`), `start_time` and `reason` instead of the flight fields, and use the same reasons: `"duplicate"` (the pilot already has a session from another source at that date and start), `"duplicate_in_payload"` (the same start twice in one request, the last one is imported), `"deleted"`, `"unknown"` and `"invalid_field"`.
 - `"duplicate_in_payload"`: this same `(date, flight_number, from, to)` identity appears more than once in this payload; the **last** occurrence is imported and the earlier one(s) are reported this way (fields: `date`, `flight_number`, `from`, `to`, `reason`).
 - `"deleted"`: a same-source entry with this identity exists but is soft-deleted, and this row doesn't say anything about `is_deleted` (fields: `date`, `flight_number`, `from`, `to`, `reason`). Send `is_deleted: false` to restore it instead.
 - `"unknown"`: the row has `"is_deleted": true` and matches no flight this caller added (fields: `date`, `flight_number`, `from`, `to`, `reason`). Nothing is written. The answer is the same whether or not the pilot has that flight from another source.
@@ -388,7 +406,7 @@ This payload is also deeplink-valid — clicking it opens the same import in the
 {"data": "OK", "skipped": []}
 ```
 
-Full worked examples of every `skipped`/`warnings` shape (all seven skip reasons, plus the warnings array) live in EXAMPLES.md's ["Reading the API response"](EXAMPLES.md#reading-the-api-response) — every reason is asserted by the backend test suite.
+Full worked examples of every `skipped`/`warnings` shape (all eight skip reasons, plus the warnings array) live in EXAMPLES.md's ["Reading the API response"](EXAMPLES.md#reading-the-api-response) — every reason is asserted by the backend test suite.
 
 #### Deprecated: key authentication
 

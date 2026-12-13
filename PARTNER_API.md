@@ -179,7 +179,7 @@ All routes live under `https://jetlog.app/api/partner/v1`.
 
 | Method and path | Needs | What it does |
 | :-- | :-- | :-- |
-| `POST /import` | `import` | Adds flights, and changes or removes the flights the app added. See the [README](README.md#external-partner-api). |
+| `POST /import` | `import` | Adds flights and simulator sessions, and changes or removes the ones the app added. See the [README](README.md#external-partner-api). |
 | `GET /me` | `read` | Who the pilot is. |
 | `GET /entries` | `read` | Lists the pilot's flights, with filters and paging. |
 | `GET /entries/:id` | `read` | One flight. |
