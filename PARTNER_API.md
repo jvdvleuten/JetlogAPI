@@ -445,6 +445,7 @@ This flight was added by a partner, with Jetlog's flight tracking on:
       "senior_instructor_co_pilot_role": null,
       "senior_instructor_observer_role": null,
       "dead_head_role": null,
+      "flight_engineer_role": null,
       "route_instructor_role": null,
       "route_instructor_co_pilot_role": null,
       "co_pilot_role": null,
