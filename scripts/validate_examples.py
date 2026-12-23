@@ -500,7 +500,7 @@ PLACES_QUERY = {"q", "limit", "offset"}
 CALCULATED_FIELDS = {
     "pilot_in_command_role", "spic_role", "picus_role", "line_check_airman_role",
     "line_check_airman_initial_role", "senior_instructor_pic_role",
-    "senior_instructor_co_pilot_role", "senior_instructor_observer_role", "dead_head_role",
+    "senior_instructor_co_pilot_role", "senior_instructor_observer_role", "dead_head_role", "flight_engineer_role",
     "route_instructor_role", "route_instructor_co_pilot_role", "co_pilot_role",
     "cruise_relief_raw_block", "cruise_relief_co_pilot_credited", "dual_role",
     "flight_instructor_role", "flight_examiner_role", "single_pilot_single_engine",
