@@ -310,6 +310,7 @@ curl -sS "https://jetlog.app/api/partner/v1/entries?from=2026-08-01&to=2026-08-3
         "landings_night": null
       },
       "approaches": [],
+      "via_stops": [],
       "go_arounds": 0,
       "passengers_on_board": 142,
       "fuel_planned": 5200,
@@ -416,6 +417,7 @@ This flight was added by a partner, with Jetlog's flight tracking on:
     "approaches": [
       {"type": "ils_cat1", "count": 1, "autolands": null}
     ],
+    "via_stops": [],
     "go_arounds": 0,
     "passengers_on_board": 156,
     "fuel_planned": 6100,
