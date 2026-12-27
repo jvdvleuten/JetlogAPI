@@ -597,6 +597,9 @@ curl -sS "https://jetlog.app/api/partner/v1/totals?from=2026-01-01&to=2026-12-31
     "multi_pilot": 5421,
     "night": 1204,
     "ifr": 5102,
+    "cross_country": 2950,
+    "cross_country_flight_minutes": 2950,
+    "cross_country_distance_minutes": 1310,
     "taxi_time_minutes": 434,
     "command_pic_minutes": 3180,
     "entry_count": 61
@@ -611,6 +614,20 @@ curl -sS "https://jetlog.app/api/partner/v1/totals?from=2026-01-01&to=2026-12-31
 ```
 
 The totals add up the calculated times Jetlog has stored for the flights. `coverage` tells whether that covers every flight in the range. `total` is the number of flights in the range, `computed` the ones with calculated times, `pending` the ones still waiting for their calculation, and `failed` the ones Jetlog could not calculate. While `pending` is above zero the totals can be short. A `from` or `to` that is not a date answers `400` with `{"error":"invalid_date"}`.
+
+Cross-country time is three figures:
+
+| Figure | Meaning |
+| :-- | :-- |
+| `cross_country` | The cross-country time logged on flights and on carry-over entries (`is_bulk`). A flight the pilot marked as cross-country without a logged time counts its whole block time. |
+| `cross_country_flight_minutes` | The part of `cross_country` that is on flights, so without the carry-over entries. |
+| `cross_country_distance_minutes` | The block time of flights of 300 NM or more, without the minutes those flights already have in `cross_country`. A flight the pilot marked as not cross-country adds nothing. Neither does a flight on which the pilot was a passenger or an observer, or one with an airport whose position Jetlog does not know. |
+
+`cross_country_flight_minutes` plus `cross_country_distance_minutes` is the cross-country time of the flights, with no minute counted twice. Both are `0`, not `null`, when the range has calculated flights but none of them count.
+
+A carry-over entry can cover flights that are also in the logbook one by one, so do not simply add all three. The ATPL progress in the Jetlog app takes `cross_country_flight_minutes` plus the larger of `cross_country_distance_minutes` and the carry-over part, which is `cross_country` minus `cross_country_flight_minutes`.
+
+The full block time of all flights of 300 NM or more is not in the totals. Add up `total_time_of_flight` of the entries that have `cross_country_distance` set to `true` in their `calculated_times`. Leave out an entry when `dead_head_role`, `observer_role`, `line_check_airman_role`, `senior_instructor_observer_role`, `safety_pilot_role` or `flight_engineer_role` in its `calculated_times` is not `null`, because the pilot logs no flight time on it. This sum does include flights the pilot marked as not cross-country. Those have `cross_country` set to `0`.
 
 ## Proposing changes
 
