@@ -717,6 +717,7 @@ The answer is `201` with the proposal:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [
@@ -735,6 +736,7 @@ The answer is `201` with the proposal:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [
@@ -823,6 +825,7 @@ This is the same proposal after the pilot approved it:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [
@@ -841,6 +844,7 @@ This is the same proposal after the pilot approved it:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [

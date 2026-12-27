@@ -543,7 +543,7 @@ REFUSED_PERSON_KEYS = {"photo_attachment_id", "photo_sha256"}
 # `before` and `after` of an entry in a preview item.
 PREVIEW_ENTRY_KEYS = {
     "id", "type", "flight_number", "date", "registration", "from", "to", "off_blocks",
-    "airborne", "touchdown", "on_blocks", "remarks", "is_deleted", "people",
+    "airborne", "touchdown", "on_blocks", "is_cross_country", "remarks", "is_deleted", "people",
 }
 PLACE_ROW_KEYS = {
     "id", "code", "icao", "iata", "name", "latitude", "longitude", "country_code", "timezone",
