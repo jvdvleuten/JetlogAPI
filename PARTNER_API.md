@@ -296,6 +296,7 @@ curl -sS "https://jetlog.app/api/partner/v1/entries?from=2026-08-01&to=2026-08-3
         "on_blocks": "15:05:00"
       },
       "ifr": true,
+      "is_cross_country": null,
       "is_completed": true,
       "is_bulk": false,
       "manual_times": false,
@@ -347,6 +348,7 @@ Reading a flight:
 - `is_own` is `true` when your app created the flight, through the import route or an approved proposal, and `false` for every other flight. Those flights are the ones the import route can change directly.
 - `version` and `updated_at` change whenever the flight changes.
 - `people` lists the crew. Each `person_id` is an id from `GET /people`. The pilot's own id is `self_person_id`.
+- `is_cross_country` is the pilot's own answer on a flight: `true`, `false`, or `null` when the pilot has not answered. The minutes that count are `cross_country` in `calculated_times`: a flight without an answer can still have logged cross-country time. A partner app can read this field but not change it.
 - `calculated_times` is `null` while Jetlog has not calculated the flight yet. Otherwise it holds whole minutes per figure, with the same figure names as `totals` below, plus `cross_country_distance` and `computed_at`.
 - Removed flights and removed crew rows are left out. A crew row in `people` always has `is_deleted` set to `false`.
 
@@ -401,6 +403,7 @@ This flight was added by a partner, with Jetlog's flight tracking on:
       "on_blocks": "08:52:00"
     },
     "ifr": true,
+    "is_cross_country": null,
     "is_completed": true,
     "is_bulk": false,
     "manual_times": false,
@@ -714,6 +717,7 @@ The answer is `201` with the proposal:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [
@@ -732,6 +736,7 @@ The answer is `201` with the proposal:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [
@@ -820,6 +825,7 @@ This is the same proposal after the pilot approved it:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [
@@ -838,6 +844,7 @@ This is the same proposal after the pilot approved it:
           "airborne": "14:28:00",
           "touchdown": "14:55:00",
           "on_blocks": "15:05:00",
+          "is_cross_country": null,
           "remarks": null,
           "is_deleted": false,
           "people": [
