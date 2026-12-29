@@ -622,15 +622,15 @@ Cross-country time is three figures:
 
 | Figure | Meaning |
 | :-- | :-- |
-| `cross_country` | The cross-country time logged on flights and on carry-over entries (`is_bulk`). A flight the pilot marked as cross-country without a logged time counts its whole block time. |
+| `cross_country` | The cross-country time logged on flights and on carry-over entries (`is_bulk`). A flight the pilot marked as cross-country without a logged time counts its whole block time. A flight as cabin crew counts nothing. |
 | `cross_country_flight_minutes` | The part of `cross_country` that is on flights, so without the carry-over entries. |
-| `cross_country_distance_minutes` | The block time of flights of 300 NM or more, without the minutes those flights already have in `cross_country`. A flight the pilot marked as not cross-country adds nothing. Neither does a flight on which the pilot was a passenger or an observer, or one with an airport whose position Jetlog does not know. |
+| `cross_country_distance_minutes` | The block time of flights of 300 NM or more, without the minutes those flights already have in `cross_country`. A flight the pilot marked as not cross-country adds nothing. Neither does a flight on which the pilot was a passenger, an observer or cabin crew, or one with an airport whose position Jetlog does not know. |
 
 `cross_country_flight_minutes` plus `cross_country_distance_minutes` is the cross-country time of the flights, with no minute counted twice. Both are `0`, not `null`, when the range has calculated flights but none of them count.
 
 A carry-over entry can cover flights that are also in the logbook one by one, so do not simply add all three. The ATPL progress in the Jetlog app takes `cross_country_flight_minutes` plus the larger of `cross_country_distance_minutes` and the carry-over part, which is `cross_country` minus `cross_country_flight_minutes`.
 
-The full block time of all flights of 300 NM or more is not in the totals. Add up `total_time_of_flight` of the entries that have `cross_country_distance` set to `true` in their `calculated_times`. Leave out an entry when `dead_head_role`, `observer_role`, `line_check_airman_role`, `senior_instructor_observer_role`, `safety_pilot_role` or `flight_engineer_role` in its `calculated_times` is not `null`, because the pilot logs no flight time on it. This sum does include flights the pilot marked as not cross-country. Those have `cross_country` set to `0`.
+The full block time of all flights of 300 NM or more is not in the totals. Add up `total_time_of_flight` of the entries that have `cross_country_distance` set to `true` in their `calculated_times`. Leave out an entry when `dead_head_role`, `observer_role`, `line_check_airman_role`, `senior_instructor_observer_role`, `safety_pilot_role`, `flight_engineer_role` or `cabin_role` in its `calculated_times` is not `null`, because the pilot logs no pilot flight time on it. This sum does include flights the pilot marked as not cross-country. Those have `cross_country` set to `0`.
 
 ## Proposing changes
 
